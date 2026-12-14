@@ -1,0 +1,14 @@
+{
+  "characterId": "mother_001",
+  "name": "Mother",
+  "role": "supporting_elder_female",
+  "style": "2d_flat_vector",
+  "gender": "female",
+  "ageAppearance": "50-58",
+  "appearance": {
+    "skinTone": "#D3A07D",
+    "hijab": "steel_blue",
+    "dress": "soft_lavender_gamis",
+    "shoes": "taupe"
+  }
+}

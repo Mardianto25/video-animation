@@ -1,0 +1,128 @@
+name: flat-vector-animation
+
+on:
+  workflow_dispatch:
+    inputs:
+      story_path:
+        description: Story JSON (repo path)
+        default: stories/ketika-hidup-terasa-berat.json
+      output_name:
+        description: Output file name (without .mp4)
+        default: flat_vector_demo
+      narration_path:
+        description: Narration audio from the existing TTS step (optional, repo path)
+        default: ''
+      subtitles_path:
+        description: Word-level subtitle JSON from the existing pipeline (optional)
+        default: ''
+      music_path:
+        description: Background music (optional; default = generated sample pad)
+        default: ''
+      concurrency:
+        description: Remotion concurrency (2 is safe on the 4-vCPU runner)
+        default: '2'
+      crf:
+        description: H.264 quality (lower = better, 18-23)
+        default: '20'
+      render_showcase:
+        description: Also render the character showcase
+        type: boolean
+        default: false
+      force:
+        description: Re-render even if inputs are unchanged
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      story_path: { type: string, default: stories/ketika-hidup-terasa-berat.json }
+      output_name: { type: string, default: flat_vector_demo }
+      narration_path: { type: string, default: '' }
+      subtitles_path: { type: string, default: '' }
+      music_path: { type: string, default: '' }
+      concurrency: { type: string, default: '2' }
+      crf: { type: string, default: '20' }
+
+concurrency:
+  group: flat-vector-animation-${{ github.ref }}-${{ inputs.output_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest   # CPU only: no GPU, no CUDA, no paid generation APIs
+    timeout-minutes: 45
+    env:
+      REMOTION_TELEMETRY: '0'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: System packages (FFmpeg + headless Chrome libs)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libcups2 fonts-noto-core
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Cache Remotion browser
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.remotion
+          key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Register compositions (idempotent)
+        run: node scripts/install-animation.mjs
+
+      - name: Validate story JSON
+        run: node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/validate-story.mjs "${{ inputs.story_path }}"
+
+      - name: Generate sample audio if no music/SFX assets exist
+        run: |
+          if [ ! -f public/animation-assets/sfx/footstep.wav ] || [ ! -f public/animation-assets/music/calm-pad.mp3 ]; then node scripts/make-sample-audio.mjs; fi
+
+      - name: Render + mix (CPU)
+        run: |
+          ARGS=(--story "${{ inputs.story_path }}" --name "${{ inputs.output_name }}" --concurrency "${{ inputs.concurrency }}" --crf "${{ inputs.crf }}")
+          [ -n "${{ inputs.narration_path }}" ] && ARGS+=(--narration "${{ inputs.narration_path }}")
+          [ -n "${{ inputs.subtitles_path }}" ] && ARGS+=(--subtitles "${{ inputs.subtitles_path }}")
+          [ -n "${{ inputs.music_path }}" ] && ARGS+=(--music "${{ inputs.music_path }}")
+          [ "${{ inputs.force }}" = "true" ] && ARGS+=(--force)
+          node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/render-animation.mjs "${ARGS[@]}"
+
+      - name: Render character showcase
+        if: ${{ inputs.render_showcase }}
+        run: |
+          ENTRY=$(for f in src/index.ts src/index.tsx src/index.js src/remotion/index.ts; do [ -f "$f" ] && echo "$f" && break; done)
+          npx remotion render "$ENTRY" CharacterShowcase out/character_showcase.mp4 --concurrency=${{ inputs.concurrency }} --codec=h264 --crf=22
+
+      - name: Rendering report
+        if: always()
+        run: |
+          ls -la out || true
+          cat out/*.report.json 2>/dev/null || true
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of compact "out/${{ inputs.output_name }}.mp4" || true
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}
+          path: |
+            out/*.mp4
+            out/*.report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Clean temporary files
+        if: always()
+        run: rm -rf build node_modules/.cache

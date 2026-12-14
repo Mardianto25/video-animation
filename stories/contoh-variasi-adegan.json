@@ -1,0 +1,52 @@
+{
+  "title": "Contoh Variasi Adegan",
+  "style": "flat_vector",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "dapur", "duration": 8, "location": "kitchen", "windowOutside": "day",
+      "characters": [
+        { "characterId": "mother_001", "action": "talk", "expression": "happy", "position": 560, "direction": "left" },
+        { "characterId": "child_001", "action": "wave", "expression": "happy", "position": 860, "direction": "left", "sequence": [{ "at": 4, "action": "jump" }] }
+      ],
+      "camera": { "movement": "zoom_in", "intensity": 0.1 }, "lighting": { "from": 0.7, "to": 0.8 },
+      "narration": "Pagi di rumah selalu dimulai dari dapur ibu, penuh doa dan kehangatan.", "highlight": ["doa"]
+    },
+    {
+      "id": "taman", "duration": 8, "location": "park", "windowOutside": "day",
+      "characters": [
+        { "characterId": "father_001", "action": "sit", "expression": "peaceful", "position": 700, "direction": "right", "holding": "tasbih" },
+        { "characterId": "child_001", "action": "run", "expression": "happy", "position": 1050, "direction": "left", "sequence": [{ "at": 2, "action": "run", "moveTo": 980 }, { "at": 5, "action": "wave" }], "wearing": "backpack" }
+      ],
+      "camera": { "movement": "pan_right", "intensity": 0.12 }, "transition": { "type": "slide", "duration": 0.8 },
+      "narration": "Ayah duduk tenang, sementara si kecil berlari riang menghampirinya.", "highlight": ["tenang"]
+    },
+    {
+      "id": "salat", "duration": 16, "location": "mosque", 
+      "characters": [
+        { "characterId": "ahmad_001", "action": "takbir", "expression": "peaceful", "position": "mat", "direction": "right",
+          "sequence": [{ "at": 1.5, "action": "qiyam" }, { "at": 3.5, "action": "ruku" }, { "at": 5.2, "action": "qiyam" }, { "at": 6.4, "action": "sujud" }, { "at": 8.4, "action": "kneel" }, { "at": 9.6, "action": "sujud" }, { "at": 11.4, "action": "kneel" }, { "at": 12.4, "action": "salam" }] }
+      ],
+      "camera": { "movement": "focus_character", "intensity": 0.05 }, "transition": { "type": "crossfade", "duration": 0.9 },
+      "narration": "Dalam setiap rakaat, hati belajar tunduk dan berserah kepada Allah.", "highlight": ["Allah"]
+    },
+    {
+      "id": "rumah_sakit", "duration": 8, "location": "hospital_room", "windowOutside": "day",
+      "characters": [
+        { "characterId": "father_001", "action": "sit", "expression": "tired", "position": "bed_edge", "direction": "right" },
+        { "characterId": "aisha_001", "action": "give", "expression": "worried", "position": "bedside", "direction": "left", "holding": "flowers", "expressions": [{ "at": 4, "expression": "hopeful" }] }
+      ],
+      "camera": { "movement": "zoom_in", "intensity": 0.1 }, "transition": { "type": "match_movement", "duration": 0.9 },
+      "narration": "Saat sakit, kehadiran keluarga adalah obat yang paling menenangkan.", "highlight": ["keluarga"]
+    },
+    {
+      "id": "atap", "duration": 8, "location": "rooftop_night",
+      "characters": [
+        { "characterId": "ahmad_001", "action": "stand", "expression": "worried", "position": 720, "direction": "right",
+          "sequence": [{ "at": 1.5, "action": "think" }, { "at": 3.5, "action": "look_up" }, { "at": 5.5, "action": "dua_stand" }], "expressions": [{ "at": 5, "expression": "peaceful" }] }
+      ],
+      "camera": { "movement": "pan_up", "intensity": 0.14 }, "lighting": { "from": 0.2, "to": 0.35 }, "transition": { "type": "camera_pan", "duration": 1 },
+      "narration": "Di bawah langit malam, ia menengadah dan menitipkan harapannya kepada Tuhan.", "highlight": ["harapannya"]
+    }
+  ]
+}

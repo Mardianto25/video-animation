@@ -1,0 +1,18 @@
+{
+  "characterId": "ahmad_001",
+  "name": "Ahmad",
+  "role": "main_protagonist",
+  "style": "2d_flat_vector",
+  "gender": "male",
+  "ageAppearance": "28-32",
+  "appearance": {
+    "skinTone": "#C98F70",
+    "hair": "short_black",
+    "eyebrows": "thick_black",
+    "faceShape": "soft_oval",
+    "bodyType": "average",
+    "shirt": "off_white",
+    "pants": "dark_navy",
+    "shoes": "dark_brown"
+  }
+}

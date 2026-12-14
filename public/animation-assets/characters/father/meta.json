@@ -1,0 +1,16 @@
+{
+  "characterId": "father_001",
+  "name": "Father",
+  "role": "supporting_elder_male",
+  "style": "2d_flat_vector",
+  "gender": "male",
+  "ageAppearance": "55-62",
+  "appearance": {
+    "skinTone": "#B9805F",
+    "hair": "short_gray",
+    "beard": "short_gray",
+    "cap": "black_peci",
+    "shirt": "sage_koko",
+    "pants": "charcoal"
+  }
+}

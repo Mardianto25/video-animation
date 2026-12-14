@@ -1,0 +1,15 @@
+{
+  "characterId": "child_001",
+  "name": "Child",
+  "role": "supporting_child",
+  "style": "2d_flat_vector",
+  "gender": "male",
+  "ageAppearance": "6-8",
+  "appearance": {
+    "skinTone": "#D39B79",
+    "hair": "tousled_brown",
+    "shirt": "sunny_yellow_tee",
+    "pants": "denim_shorts",
+    "shoes": "red_sneakers"
+  }
+}

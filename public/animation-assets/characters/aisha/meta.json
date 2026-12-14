@@ -1,0 +1,14 @@
+{
+  "characterId": "aisha_001",
+  "name": "Aisha",
+  "role": "supporting_female",
+  "style": "2d_flat_vector",
+  "gender": "female",
+  "ageAppearance": "24-28",
+  "appearance": {
+    "skinTone": "#E0B08E",
+    "hijab": "dusty_rose",
+    "dress": "mint_teal_gamis",
+    "shoes": "cream"
+  }
+}
