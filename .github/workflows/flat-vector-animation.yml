@@ -57,7 +57,7 @@ permissions:
 
 jobs:
   render:
-    runs-on: ubuntu-latest   # CPU only: no GPU, no CUDA, no paid generation APIs
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       REMOTION_TELEMETRY: '0'
@@ -168,4 +168,7 @@ jobs:
         if: always()
         run: |
           docker rm -f laras-tts 2>/dev/null || true
-          rm -rf build node_modules/.cache "$RUNNER_TEMP/laras-tts"
+          # Laras container writes cache files as root inside the bind-mounted volume.
+          # Use sudo for cleanup so a successful render is not marked failed by permissions.
+          sudo rm -rf "$RUNNER_TEMP/laras-tts"
+          rm -rf build node_modules/.cache
