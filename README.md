@@ -1,6 +1,6 @@
 # Flat Vector Storytelling Engine (Remotion, CPU-only)
 
-Engine animasi 2D flat vector berbasis Remotion: karakter SVG ber-rig, ekspresi dan aksi, lingkungan/properti, kamera, transisi, subtitle dinamis, serta mixing audio dengan FFmpeg. Workflow render berjalan di GitHub Actions Ubuntu CPU-only; tidak membutuhkan GPU atau API generasi video berbayar.
+Engine animasi 2D flat vector berbasis Remotion: karakter SVG ber-rig, ekspresi dan aksi, lingkungan/properti, kamera dengan easing, transisi sinematik, subtitle dinamis, serta mixing audio dengan FFmpeg. Gerakan karakter memakai interpolasi eased untuk start/stop yang lebih halus. Generator Laras mempertahankan kecepatan suara asli dan menolak narasi yang melebihi durasi scene, bukan mempercepat suara secara paksa. Workflow render berjalan di GitHub Actions Ubuntu CPU-only; tidak membutuhkan GPU atau API generasi video berbayar.
 
 ## Quick start
 
@@ -33,7 +33,7 @@ Buka **Actions → flat-vector-animation → Run workflow**. Input utama:
 - `story_path`: file JSON cerita (default `stories/ketika-hidup-terasa-berat.json`)
 - `output_name`: nama MP4 hasil render
 - `narration_path`: audio narasi opsional yang sudah ada di repository; jika kosong, Laras TTS otomatis dijalankan di runner CPU
-- `generate_laras_tts`: aktif/nonaktifkan pembuatan narasi Laras otomatis (default aktif); audio dihasilkan per scene dan disesuaikan dengan durasi scene
+- `generate_laras_tts`: aktif/nonaktifkan pembuatan narasi Laras otomatis (default aktif); audio dihasilkan per scene, kecepatan suara asli dipertahankan, dan jeda alami ditambahkan hingga batas durasi scene; narasi yang terlalu panjang akan menghentikan job dengan pesan yang jelas
 - `subtitles_path`: subtitle/word timestamps opsional
 - `music_path`: musik opsional; bila kosong, workflow menyiapkan audio contoh
 - `concurrency`: jumlah worker Remotion (default 2)
