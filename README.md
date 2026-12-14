@@ -14,7 +14,14 @@ npm run anim:audio
 npm run anim:render -- --story stories/ketika-hidup-terasa-berat.json --name demo --force
 ```
 
-Output: `out/demo.mp4`. Untuk memakai audio narasi dan subtitle dari pipeline TTS yang sudah ada:
+Output: `out/demo.mp4`. Untuk membuat narasi memakai server Laras TTS yang sudah berjalan di `127.0.0.1:8080` (endpoint `POST /tts`, respons WAV):
+
+```bash
+npm run anim:tts -- --story stories/ketika-hidup-terasa-berat.json --out out/narration.wav
+npm run anim:render -- --story stories/ketika-hidup-terasa-berat.json --name demo-laras --narration out/narration.wav --force
+```
+
+Untuk memakai audio narasi dan subtitle dari pipeline TTS yang sudah ada:
 
 ```bash
 npm run anim:render -- --story stories/ketika-hidup-terasa-berat.json --name episode-001 --narration path/to/narration.mp3 --subtitles path/to/subtitles.json
@@ -25,13 +32,14 @@ npm run anim:render -- --story stories/ketika-hidup-terasa-berat.json --name epi
 Buka **Actions → flat-vector-animation → Run workflow**. Input utama:
 - `story_path`: file JSON cerita (default `stories/ketika-hidup-terasa-berat.json`)
 - `output_name`: nama MP4 hasil render
-- `narration_path`: audio TTS opsional yang sudah ada di repository
+- `narration_path`: audio narasi opsional yang sudah ada di repository; jika kosong, Laras TTS otomatis dijalankan di runner CPU
+- `generate_laras_tts`: aktif/nonaktifkan pembuatan narasi Laras otomatis (default aktif); audio dihasilkan per scene dan disesuaikan dengan durasi scene
 - `subtitles_path`: subtitle/word timestamps opsional
 - `music_path`: musik opsional; bila kosong, workflow menyiapkan audio contoh
 - `concurrency`: jumlah worker Remotion (default 2)
 - `force`: render ulang walaupun input tidak berubah
 
-Hasil MP4 dan laporan render tersedia sebagai workflow artifact selama 14 hari. Workflow menggunakan Node 22 dan FFmpeg, serta memasang dependensi dari `package.json`. Lockfile belum disertakan; workflow memakai `npm install` sampai lockfile ditambahkan.
+Hasil MP4, audio WAV Laras, dan laporan render tersedia sebagai workflow artifact selama 14 hari. Workflow menggunakan Node 22, FFmpeg, Docker, dan runner GitHub-hosted Ubuntu CPU; container Laras TTS dijalankan lokal di runner, bukan di PC pengguna. `narration_path` yang diisi akan melewati langkah Laras otomatis. `LARAS_TOKEN` dapat disimpan sebagai GitHub Actions secret bila server Laras memerlukan autentikasi. Lockfile belum disertakan; workflow memakai `npm install` sampai lockfile ditambahkan.
 
 ## Struktur utama
 
@@ -44,4 +52,4 @@ Hasil MP4 dan laporan render tersedia sebagai workflow artifact selama 14 hari. 
 
 ## QA dan batasan yang diketahui
 
-Lihat [QA_REPORT.md](QA_REPORT.md). Preview Chromium yang tercatat di laporan bukan bukti bahwa Remotion telah berhasil merender. Render Remotion dan eksekusi GitHub Actions perlu diverifikasi dengan menjalankan workflow. Subtitle tanpa timestamp kata memakai estimasi dari teks narasi; engine menerima audio dan subtitle dari TTS eksternal, bukan menyediakan layanan TTS sendiri.
+Lihat [QA_REPORT.md](QA_REPORT.md). Preview Chromium yang tercatat di laporan bukan bukti bahwa Remotion telah berhasil merender. Render Remotion dan eksekusi GitHub Actions perlu diverifikasi dengan menjalankan workflow. Subtitle tanpa timestamp kata masih dihitung dari teks narasi menggunakan estimasi durasi kata; Laras TTS menghasilkan audio per scene, tetapi belum menghasilkan forced-alignment timestamp kata.
