@@ -11,7 +11,8 @@
     "anim:render": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/render-animation.mjs",
     "anim:svgs": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/export-character-svgs.mjs",
     "anim:audio": "node scripts/make-sample-audio.mjs",
-    "remotion": "remotion"
+    "remotion": "remotion",
+    "anim:tts": "node scripts/generate-laras-tts.mjs"
   },
   "dependencies": {
     "react": "^18.2.0",
