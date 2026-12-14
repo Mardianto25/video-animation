@@ -168,5 +168,4 @@ jobs:
         if: always()
         run: |
           docker rm -f laras-tts 2>/dev/null || true
-          docker rm -f laras-tts 2>/dev/null || true
           rm -rf build node_modules/.cache "$RUNNER_TEMP/laras-tts"
