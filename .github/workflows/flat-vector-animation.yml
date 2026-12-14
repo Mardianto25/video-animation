@@ -104,14 +104,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Download Laras model and reference voice
+        if: ${{ inputs.generate_laras_tts && inputs.narration_path == '' }}
+        run: |
+          git clone --depth 1 --branch v0.2.1 https://github.com/Urdemonlord/laras-tts.git "$RUNNER_TEMP/laras-tts"
+          cd "$RUNNER_TEMP/laras-tts"
+          ./scripts/unduh-model.sh
+          cp data/ref/common_voice_id_19961910.mp3 data/ref/suara.mp3
+
       - name: Start local Laras TTS service (CPU)
         if: ${{ inputs.generate_laras_tts && inputs.narration_path == '' }}
         run: |
           docker pull ghcr.io/urdemonlord/laras-tts:0.2.1
-          docker run -d --name laras-tts --pull=never -p 127.0.0.1:8080:8080 ghcr.io/urdemonlord/laras-tts:0.2.1
-          echo "Laras TTS container started on runner CPU."
-        env:
-          DOCKER_BUILDKIT: '1'
+          docker run -d --name laras-tts --pull=never -p 127.0.0.1:8080:8080 -v "$RUNNER_TEMP/laras-tts/data:/data" ghcr.io/urdemonlord/laras-tts:0.2.1
+          echo "Laras TTS container started on runner CPU with local ONNX model and reference voice."
 
       - name: Generate narration with Laras TTS
         if: ${{ inputs.generate_laras_tts && inputs.narration_path == '' }}
@@ -162,4 +168,5 @@ jobs:
         if: always()
         run: |
           docker rm -f laras-tts 2>/dev/null || true
-          rm -rf build node_modules/.cache
+          docker rm -f laras-tts 2>/dev/null || true
+          rm -rf build node_modules/.cache "$RUNNER_TEMP/laras-tts"
