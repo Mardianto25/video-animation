@@ -24,6 +24,10 @@ on:
       crf:
         description: H.264 quality (lower = better, 18-23)
         default: '20'
+      generate_laras_tts:
+        description: Generate narration with the Laras TTS container on the GitHub runner when narration_path is empty
+        type: boolean
+        default: true
       render_showcase:
         description: Also render the character showcase
         type: boolean
@@ -41,6 +45,7 @@ on:
       music_path: { type: string, default: '' }
       concurrency: { type: string, default: '2' }
       crf: { type: string, default: '20' }
+      generate_laras_tts: { type: boolean, default: true }
 
 concurrency:
   group: flat-vector-animation-${{ github.ref }}-${{ inputs.output_name }}
@@ -90,10 +95,31 @@ jobs:
         run: |
           if [ ! -f public/animation-assets/sfx/footstep.wav ] || [ ! -f public/animation-assets/music/calm-pad.mp3 ]; then node scripts/make-sample-audio.mjs; fi
 
+      - name: Start local Laras TTS service (CPU)
+        if: ${{ inputs.generate_laras_tts && inputs.narration_path == '' }}
+        run: |
+          docker pull ghcr.io/urdemonlord/laras-tts:0.2.1
+          docker run -d --name laras-tts --pull=never -p 127.0.0.1:8080:8080 ghcr.io/urdemonlord/laras-tts:0.2.1
+          echo "Laras TTS container started on runner CPU."
+        env:
+          DOCKER_BUILDKIT: '1'
+
+      - name: Generate narration with Laras TTS
+        if: ${{ inputs.generate_laras_tts && inputs.narration_path == '' }}
+        env:
+          LARAS_TTS_URL: http://127.0.0.1:8080
+          LARAS_TOKEN: ${{ secrets.LARAS_TOKEN }}
+        run: |
+          mkdir -p out
+          node scripts/generate-laras-tts.mjs --story "${{ inputs.story_path }}" --out out/narration.wav
+          echo "GENERATED_NARRATION_PATH=out/narration.wav" >> "$GITHUB_ENV"
+
       - name: Render + mix (CPU)
         run: |
           ARGS=(--story "${{ inputs.story_path }}" --name "${{ inputs.output_name }}" --concurrency "${{ inputs.concurrency }}" --crf "${{ inputs.crf }}")
-          [ -n "${{ inputs.narration_path }}" ] && ARGS+=(--narration "${{ inputs.narration_path }}")
+          NARRATION="${{ inputs.narration_path }}"
+          [ -n "$NARRATION" ] || NARRATION="$GENERATED_NARRATION_PATH"
+          [ -n "$NARRATION" ] && ARGS+=(--narration "$NARRATION")
           [ -n "${{ inputs.subtitles_path }}" ] && ARGS+=(--subtitles "${{ inputs.subtitles_path }}")
           [ -n "${{ inputs.music_path }}" ] && ARGS+=(--music "${{ inputs.music_path }}")
           [ "${{ inputs.force }}" = "true" ] && ARGS+=(--force)
@@ -124,4 +150,6 @@ jobs:
 
       - name: Clean temporary files
         if: always()
-        run: rm -rf build node_modules/.cache
+        run: |
+          docker rm -f laras-tts 2>/dev/null || true
+          rm -rf build node_modules/.cache
