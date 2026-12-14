@@ -153,6 +153,7 @@ jobs:
           name: ${{ inputs.output_name }}
           path: |
             out/*.mp4
+            out/*.wav
             out/*.report.json
           if-no-files-found: error
           retention-days: 14
