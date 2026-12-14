@@ -24,6 +24,10 @@ on:
       crf:
         description: H.264 quality (lower = better, 18-23)
         default: '20'
+      generate_laras_tts:
+        description: Generate narration with the Laras TTS container on the GitHub runner when narration_path is empty
+        type: boolean
+        default: true
       render_showcase:
         description: Also render the character showcase
         type: boolean
@@ -41,6 +45,7 @@ on:
       music_path: { type: string, default: '' }
       concurrency: { type: string, default: '2' }
       crf: { type: string, default: '20' }
+      generate_laras_tts: { type: boolean, default: true }
 
 concurrency:
   group: flat-vector-animation-${{ github.ref }}-${{ inputs.output_name }}
@@ -48,6 +53,7 @@ concurrency:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   render:
@@ -69,7 +75,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
 
       - name: Cache Remotion browser
         uses: actions/cache@v4
@@ -90,10 +96,45 @@ jobs:
         run: |
           if [ ! -f public/animation-assets/sfx/footstep.wav ] || [ ! -f public/animation-assets/music/calm-pad.mp3 ]; then node scripts/make-sample-audio.mjs; fi
 
+      - name: Log in to GitHub Container Registry
+        if: ${{ inputs.generate_laras_tts && inputs.narration_path == '' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download Laras model and reference voice
+        if: ${{ inputs.generate_laras_tts && inputs.narration_path == '' }}
+        run: |
+          git clone --depth 1 --branch v0.2.1 https://github.com/Urdemonlord/laras-tts.git "$RUNNER_TEMP/laras-tts"
+          cd "$RUNNER_TEMP/laras-tts"
+          ./scripts/unduh-model.sh
+          cp data/ref/common_voice_id_19961910.mp3 data/ref/suara.mp3
+
+      - name: Start local Laras TTS service (CPU)
+        if: ${{ inputs.generate_laras_tts && inputs.narration_path == '' }}
+        run: |
+          docker pull ghcr.io/urdemonlord/laras-tts:0.2.1
+          docker run -d --name laras-tts --pull=never -p 127.0.0.1:8080:8080 -v "$RUNNER_TEMP/laras-tts/data:/data" ghcr.io/urdemonlord/laras-tts:0.2.1
+          echo "Laras TTS container started on runner CPU with local ONNX model and reference voice."
+
+      - name: Generate narration with Laras TTS
+        if: ${{ inputs.generate_laras_tts && inputs.narration_path == '' }}
+        env:
+          LARAS_TTS_URL: http://127.0.0.1:8080
+          LARAS_TOKEN: ${{ secrets.LARAS_TOKEN }}
+        run: |
+          mkdir -p out
+          node scripts/generate-laras-tts.mjs --story "${{ inputs.story_path }}" --out out/narration.wav
+          echo "GENERATED_NARRATION_PATH=out/narration.wav" >> "$GITHUB_ENV"
+
       - name: Render + mix (CPU)
         run: |
           ARGS=(--story "${{ inputs.story_path }}" --name "${{ inputs.output_name }}" --concurrency "${{ inputs.concurrency }}" --crf "${{ inputs.crf }}")
-          [ -n "${{ inputs.narration_path }}" ] && ARGS+=(--narration "${{ inputs.narration_path }}")
+          NARRATION="${{ inputs.narration_path }}"
+          [ -n "$NARRATION" ] || NARRATION="$GENERATED_NARRATION_PATH"
+          [ -n "$NARRATION" ] && ARGS+=(--narration "$NARRATION")
           [ -n "${{ inputs.subtitles_path }}" ] && ARGS+=(--subtitles "${{ inputs.subtitles_path }}")
           [ -n "${{ inputs.music_path }}" ] && ARGS+=(--music "${{ inputs.music_path }}")
           [ "${{ inputs.force }}" = "true" ] && ARGS+=(--force)
@@ -118,10 +159,13 @@ jobs:
           name: ${{ inputs.output_name }}
           path: |
             out/*.mp4
+            out/*.wav
             out/*.report.json
           if-no-files-found: error
           retention-days: 14
 
       - name: Clean temporary files
         if: always()
-        run: rm -rf build node_modules/.cache
+        run: |
+          docker rm -f laras-tts 2>/dev/null || true
+          rm -rf build node_modules/.cache "$RUNNER_TEMP/laras-tts"

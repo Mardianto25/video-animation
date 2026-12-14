@@ -1,0 +1,32 @@
+{
+  "name": "video-animation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CPU-friendly 2D flat-vector storytelling animation engine powered by Remotion",
+  "scripts": {
+    "anim:audit": "node scripts/audit-repo.mjs",
+    "anim:validate": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/validate-story.mjs",
+    "anim:prepare": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/generate-animation.mjs",
+    "anim:render": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/render-animation.mjs",
+    "anim:svgs": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/export-character-svgs.mjs",
+    "anim:audio": "node scripts/make-sample-audio.mjs",
+    "remotion": "remotion",
+    "anim:tts": "node scripts/generate-laras-tts.mjs"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=22.6.0",
+    "npm": ">=10.0.0"
+  }
+}
