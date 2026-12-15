@@ -72,12 +72,11 @@ try {
     const sourceSeconds = duration(raw);
     let filter = 'apad';
     if (Number.isFinite(scene.duration) && scene.duration > 0) {
-      if (sourceSeconds > scene.duration) {
-        const tempo = sourceSeconds / scene.duration;
-        if (tempo > 1.25) throw new Error(scene.id + ' voice is ' + sourceSeconds.toFixed(2) + 's for a ' + scene.duration + 's scene. Shorten narration or lengthen scene; refusing unnatural speed-up above 1.25x.');
-        filter = 'atempo=' + tempo.toFixed(4) + ',apad';
+      if (sourceSeconds > scene.duration + 0.05) {
+        throw new Error(scene.id + ' narration takes ' + sourceSeconds.toFixed(2) + 's but the scene is only ' + scene.duration.toFixed(2) + 's. Shorten the narration or increase this scene duration; audio speed will not be forced.');
       }
-      filter += '=whole_dur=' + scene.duration.toFixed(3);
+      // Keep the original voice speed. Pad only the natural pause after narration.
+      filter = 'apad=whole_dur=' + scene.duration.toFixed(3);
     }
     const ff = ['-y','-i',raw,'-af',filter];
     if (Number.isFinite(scene.duration) && scene.duration > 0) ff.push('-t',scene.duration.toFixed(3));

@@ -1,4 +1,4 @@
-import { clamp, hashStr } from '../core/math.ts';
+import { clamp, hashStr, smoothstep } from '../core/math.ts';
 import type { ActionName, ActionStep, ExpressionName, HeldItem, Scene, SceneCharacter, Story, ViewName, WornItem } from '../types.ts';
 import { ACTION_HELD, blendDuration, blendPoses, poseFor, solveGait, transitionExtras, type Gait } from '../actions/actions.ts';
 import { blendExpr, blinkAmount, EXPRESSIONS, type Expr } from '../expressions/expressions.ts';
@@ -78,10 +78,10 @@ export function characterState(sc: SceneCharacter, scene: Scene, env: EnvLayers,
       for (const k of Object.keys(ex) as Array<keyof Pose>) pose[k] = (pose[k] as number) + (ex[k] as number);
     }
   }
-  // position: piecewise linear along each step's movement window (walk only)
+  // Position uses eased interpolation so starts and stops do not snap (walk only).
   let x = steps[0].xStart;
   for (const s of steps) {
-    if (s.xEnd !== s.xStart) x = s.xStart + (s.xEnd - s.xStart) * clamp((t - s.mvStart) / Math.max(0.01, s.mvEnd - s.mvStart));
+    if (s.xEnd !== s.xStart) x = s.xStart + (s.xEnd - s.xStart) * smoothstep(0, 1, clamp((t - s.mvStart) / Math.max(0.01, s.mvEnd - s.mvStart)));
     else x = s.xEnd;
     if (t < s.end || s === steps[steps.length - 1]) break;
   }

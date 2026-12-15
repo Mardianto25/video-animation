@@ -29,13 +29,13 @@
       ],
       "camera": {
         "movement": "zoom_in",
-        "intensity": 0.2
+        "intensity": 0.12
       },
       "lighting": {
         "from": 0.12,
         "to": 0.18
       },
-      "narration": "Pernahkah kamu merasa hidup begitu berat? Seolah semua beban datang bersamaan, dan tak ada seorang pun yang benar-benar mengerti perasaanmu.",
+      "narration": "Pagi itu, Ahmad duduk lama di tepi ranjang. Tagihan menumpuk, pekerjaan belum pasti, dan ia mulai merasa gagal menjadi sandaran keluarga.",
       "highlight": [
         "berat",
         "beban"
@@ -77,16 +77,16 @@
         }
       ],
       "camera": {
-        "movement": "zoom_out",
-        "intensity": 0.2
+        "movement": "follow_character",
+        "intensity": 0.1
       },
       "lighting": {
         "from": 0.18,
         "to": 0.22
       },
       "transition": {
-        "type": "crossfade",
-        "duration": 0.8
+        "type": "match_movement",
+        "duration": 1
       },
       "sfx": [
         {
@@ -94,7 +94,7 @@
           "name": "rustle"
         }
       ],
-      "narration": "Kamu bangkit, mencoba melangkah lagi. Meski kaki terasa berat dan hasilnya belum terlihat, kamu tetap berjalan, karena menyerah bukan pilihan.",
+      "narration": "Pesan dari rumah kembali masuk. Ia menarik napas, berdiri, lalu menatap jendela. Ia ingin kuat, tetapi hari itu bahkan bangun terasa berat.",
       "highlight": [
         "melangkah",
         "berjalan"
@@ -131,8 +131,8 @@
         }
       ],
       "camera": {
-        "movement": "zoom_in",
-        "intensity": 0.18
+        "movement": "pan_left",
+        "intensity": 0.12
       },
       "lighting": {
         "from": 0.22,
@@ -140,9 +140,9 @@
       },
       "transition": {
         "type": "camera_pan",
-        "duration": 0.9
+        "duration": 1.1
       },
-      "narration": "Kamu menatap dunia di luar sana. Langit mendung itu pun tidak akan selamanya ada. Allah tidak pernah lupa pada hamba-Nya yang bersabar.",
+      "narration": "Di luar, hujan belum reda. Ahmad teringat ibunya pernah berkata, satu hari buruk bukan berarti seluruh hidup akan buruk. Ia mencoba percaya lagi.",
       "highlight": [
         "mendung",
         "bersabar"
@@ -188,7 +188,7 @@
       ],
       "camera": {
         "movement": "focus_character",
-        "intensity": 0.12
+        "intensity": 0.1
       },
       "lighting": {
         "from": 0.3,
@@ -196,7 +196,7 @@
       },
       "transition": {
         "type": "zoom",
-        "duration": 0.9
+        "duration": 0.95
       },
       "sfx": [
         {
@@ -204,7 +204,7 @@
           "name": "chime"
         }
       ],
-      "narration": "Lalu kamu mengadu kepada Pemilik semua jalan keluar. Karena sesungguhnya bersama kesulitan ada kemudahan. Dan Allah tidak membebani hamba melainkan sesuai kemampuannya.",
+      "narration": "Ahmad mengambil wudu dan menggelar sajadah. Dalam sujud, ia tak meminta hidup tanpa ujian. Ia hanya meminta hati yang kuat untuk menjalaninya.",
       "highlight": [
         "kesulitan",
         "kemudahan"
@@ -253,9 +253,9 @@
       ],
       "camera": {
         "movement": "zoom_out",
-        "intensity": 0.14,
+        "intensity": 0.1,
         "matchFocus": true,
-        "startZoom": 1.456
+        "startZoom": 1.44
       },
       "lighting": {
         "from": 0.45,
@@ -264,7 +264,7 @@
       },
       "transition": {
         "type": "crossfade",
-        "duration": 1
+        "duration": 1.2
       },
       "sfx": [
         {
@@ -272,7 +272,7 @@
           "name": "chime"
         }
       ],
-      "narration": "Perlahan, hatimu terasa lebih ringan. Cahaya itu datang. Tetaplah berharap dan percaya, karena pertolongan Allah selalu dekat.",
+      "narration": "Masalahnya belum selesai ketika matahari terbit. Namun Ahmad bangkit dengan langkah kecil: menghubungi keluarga, menyusun rencana, dan mencoba sekali lagi.",
       "highlight": [
         "cahaya",
         "pertolongan"

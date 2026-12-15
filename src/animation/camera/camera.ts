@@ -35,7 +35,7 @@ export function cameraAt(cam: SceneCamera | undefined, t: number, dur: number, f
     case 'pan_right': return clampCamera({ ...base, zoom: 1.08, cx: STAGE_CX - (i * 600) / 2 + i * 600 * p });
     case 'pan_up': return clampCamera({ ...base, zoom: 1.1, cy: STAGE_CY + (i * 700) / 2 - i * 700 * p });
     case 'pan_down': return clampCamera({ ...base, zoom: 1.1, cy: STAGE_CY - (i * 700) / 2 + i * 700 * p });
-    case 'follow_character': return clampCamera({ zoom: 1.4 + i * 0.2 * p, cx: fx + (focus?.dir ?? 1) * 90, cy: fy - 100 });
+    case 'follow_character': { const q = easeInOutSine(clamp(t / Math.max(0.5, dur * 0.35))); return clampCamera({ zoom: lerp(1.32, 1.4 + i * 0.2, q), cx: lerp(STAGE_CX, fx + (focus?.dir ?? 1) * 90, q), cy: lerp(1080, fy - 100, q) }); }
     case 'focus_character': { const q = easeInOutSine(clamp(t / Math.max(0.5, dur * 0.45))); return clampCamera({ zoom: lerp(1.3, 1.36 + i * 0.8, q), cx: lerp(STAGE_CX, fx + 60, q), cy: lerp(1080, fy + 40, q) }); }
     case 'focus_object': { const q = easeInOutSine(clamp(t / Math.max(0.5, dur * 0.45))); return clampCamera({ zoom: lerp(1, 1.2 + i, q), cx: lerp(STAGE_CX, objectX ?? fx, q), cy: lerp(STAGE_CY, 1100, q) }); }
     default: return clampCamera(base);
